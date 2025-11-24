@@ -18,7 +18,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [fadeAnim] = useState(new Animated.Value(0));
-  const [scaleAnim] = useState(new Animated.Value(0.3));
+  const [scaleAnim] = useState(new Animated.Value(0.8));
   const [slideAnim] = useState(new Animated.Value(50));
 
   useEffect(() => {
@@ -30,8 +30,8 @@ export default function LoginScreen() {
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
-        tension: 10,
-        friction: 2,
+        tension: 20,
+        friction: 7,
         useNativeDriver: true,
       }),
       Animated.timing(slideAnim, {
@@ -49,25 +49,25 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" backgroundColor="#0f0c29" />
 
+      {/* Background Gradient Gelap */}
       <LinearGradient
-        colors={["#667eea", "#764ba2", "#f093fb"]}
+        colors={["#0f0c29", "#302b63", "#24243e"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
       >
-        {/* Decorative Circles */}
-        <View style={styles.circle1} />
-        <View style={styles.circle2} />
-        <View style={styles.circle3} />
+        {/* Efek Cahaya Neon Background */}
+        <View style={styles.neonGlow1} />
+        <View style={styles.neonGlow2} />
 
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.keyboardView}
         >
           <View style={styles.content}>
-            {/* Animated Logo */}
+            {/* Logo Area */}
             <Animated.View
               style={[
                 styles.logoContainer,
@@ -77,31 +77,33 @@ export default function LoginScreen() {
                 },
               ]}
             >
-              <View style={styles.logoCircle}>
-                <LinearGradient
-                  colors={["rgba(255,255,255,0.3)", "rgba(255,255,255,0.1)"]}
-                  style={styles.logoGradient}
-                >
-                  <Ionicons name="chatbubbles" size={70} color="#fff" />
-                </LinearGradient>
+              <View style={styles.logoOuterRing}>
+                <View style={styles.logoInnerRing}>
+                  <LinearGradient
+                    colors={["#00f260", "#0575e6"]}
+                    style={styles.logoGradient}
+                  >
+                    <Ionicons name="planet" size={60} color="#fff" />
+                  </LinearGradient>
+                </View>
               </View>
-              <View style={styles.logoGlow} />
             </Animated.View>
 
-            {/* Animated Title */}
+            {/* Title Area */}
             <Animated.View
               style={{
                 opacity: fadeAnim,
                 transform: [{ translateY: slideAnim }],
+                alignItems: "center",
               }}
             >
-              <Text style={styles.title}>Selamat Datang </Text>
+              <Text style={styles.title}>MICHAT</Text>
               <Text style={styles.subtitle}>
-                Sebelum chat masukan nama dulu yaw :3
+                Masukan Nama dulu
               </Text>
             </Animated.View>
 
-            {/* Input Card with Animation */}
+            {/* Input Card */}
             <Animated.View
               style={[
                 styles.inputCard,
@@ -113,25 +115,25 @@ export default function LoginScreen() {
             >
               <View style={styles.inputContainer}>
                 <View style={styles.iconWrapper}>
-                  <Ionicons name="person" size={22} color="#667eea" />
+                  <Ionicons name="finger-print" size={22} color="#00f260" />
                 </View>
                 <TextInput
                   style={styles.input}
-                  placeholder="Masukan nama kamu"
-                  placeholderTextColor="#999"
+                  placeholder="Identify yourself..."
+                  placeholderTextColor="rgba(255,255,255,0.4)"
                   value={name}
                   onChangeText={setName}
                   autoCapitalize="words"
-                  maxLength={30}
+                  maxLength={20}
                 />
                 {name.trim().length > 0 && (
                   <TouchableOpacity onPress={() => setName("")}>
-                    <Ionicons name="close-circle" size={20} color="#ccc" />
+                    <Ionicons name="close" size={20} color="#00f260" />
                   </TouchableOpacity>
                 )}
               </View>
 
-              {/* Login Button with Gradient */}
+              {/* Login Button */}
               <TouchableOpacity
                 style={[
                   styles.button,
@@ -139,40 +141,33 @@ export default function LoginScreen() {
                 ]}
                 onPress={handleLogin}
                 disabled={!name.trim()}
-                activeOpacity={0.9}
+                activeOpacity={0.8}
               >
                 <LinearGradient
                   colors={
                     name.trim()
-                      ? ["#667eea", "#764ba2"]
-                      : ["#d0d0d0", "#a0a0a0"]
+                      ? ["#00f260", "#0575e6"]
+                      : ["#2c3e50", "#4ca1af"]
                   }
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.buttonGradient}
                 >
-                  <Text style={styles.buttonText}>Start Chatting</Text>
-                  <View style={styles.arrowCircle}>
-                    <Ionicons name="arrow-forward" size={18} color="#667eea" />
-                  </View>
+                  <Text style={styles.buttonText}>MASUK</Text>
+                  <Ionicons name="rocket-outline" size={20} color="#fff" />
                 </LinearGradient>
               </TouchableOpacity>
 
-              {/* Features */}
-              <View style={styles.features}>
-                <View style={styles.featureItem}>
-                  <Ionicons name="shield-checkmark" size={16} color="#667eea" />
-                  <Text style={styles.featureText}>Secure</Text>
+              {/* Tech Stats */}
+              <View style={styles.statsContainer}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statLabel}>NAMA</Text>
+                  <Text style={styles.statValue}>Arya Pradana</Text>
                 </View>
-                <View style={styles.featureDivider} />
-                <View style={styles.featureItem}>
-                  <Ionicons name="flash" size={16} color="#667eea" />
-                  <Text style={styles.featureText}>Fast</Text>
-                </View>
-                <View style={styles.featureDivider} />
-                <View style={styles.featureItem}>
-                  <Ionicons name="heart" size={16} color="#667eea" />
-                  <Text style={styles.featureText}>Free</Text>
+                <View style={styles.statDivider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statLabel}>NIM</Text>
+                  <Text style={styles.statValue}>24060123140125</Text>
                 </View>
               </View>
             </Animated.View>
@@ -181,19 +176,11 @@ export default function LoginScreen() {
             <Animated.View
               style={[
                 styles.footer,
-                {
-                  opacity: fadeAnim,
-                },
+                { opacity: fadeAnim },
               ]}
             >
-              <View style={styles.footerBadge}>
-                <Ionicons
-                  name="lock-closed"
-                  size={14}
-                  color="rgba(255,255,255,0.9)"
-                />
-                <Text style={styles.footerText}>End-to-end encrypted</Text>
-              </View>
+              <Ionicons name="shield-checkmark" size={14} color="#00f260" />
+              <Text style={styles.footerText}>AMAN POKOKNYA MAH</Text>
             </Animated.View>
           </View>
         </KeyboardAvoidingView>
@@ -205,9 +192,33 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#0f0c29",
   },
   gradient: {
     flex: 1,
+  },
+  /* Neon Glow Effects */
+  neonGlow1: {
+    position: "absolute",
+    top: -100,
+    left: -50,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: "#0575e6",
+    opacity: 0.15,
+    transform: [{ scale: 1.5 }],
+  },
+  neonGlow2: {
+    position: "absolute",
+    bottom: -50,
+    right: -50,
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    backgroundColor: "#00f260",
+    opacity: 0.1,
+    transform: [{ scale: 1.5 }],
   },
   keyboardView: {
     flex: 1,
@@ -215,202 +226,165 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: "center",
-    paddingHorizontal: 28,
+    paddingHorizontal: 24,
   },
 
-  /* Decorative Circles */
-  circle1: {
-    position: "absolute",
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    top: -100,
-    right: -100,
-  },
-  circle2: {
-    position: "absolute",
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    bottom: -50,
-    left: -50,
-  },
-  circle3: {
-    position: "absolute",
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    top: "40%",
-    right: -30,
-  },
-
-  /* Logo */
+  /* Logo Styles */
   logoContainer: {
     alignItems: "center",
     marginBottom: 40,
   },
-  logoCircle: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    overflow: "hidden",
+  logoOuterRing: {
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    borderWidth: 1,
+    borderColor: "rgba(0, 242, 96, 0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderStyle: "dashed",
+  },
+  logoInnerRing: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    borderWidth: 1,
+    borderColor: "rgba(5, 117, 230, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 5,
   },
   logoGradient: {
     width: "100%",
     height: "100%",
+    borderRadius: 50,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 3,
-    borderColor: "rgba(255,255,255,0.4)",
-    borderRadius: 70,
-  },
-  logoGlow: {
-    position: "absolute",
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: "rgba(255,255,255,0.3)",
-    opacity: 0.5,
+    shadowColor: "#00f260",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 20,
+    elevation: 15,
   },
 
-  /* Title */
+  /* Typography */
   title: {
-    fontSize: 36,
-    fontWeight: "800",
+    fontSize: 32,
+    fontWeight: "900",
     color: "#fff",
-    textAlign: "center",
-    marginBottom: 12,
-    textShadowColor: "rgba(0,0,0,0.3)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    letterSpacing: 2,
+    marginBottom: 8,
+    textShadowColor: "rgba(0, 242, 96, 0.5)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
   subtitle: {
-    fontSize: 17,
-    color: "rgba(255,255,255,0.95)",
-    textAlign: "center",
-    marginBottom: 50,
-    fontWeight: "400",
+    fontSize: 14,
+    color: "rgba(255,255,255,0.6)",
+    marginBottom: 40,
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
 
   /* Input Card */
   inputCard: {
-    backgroundColor: "#fff",
-    borderRadius: 28,
-    padding: 28,
-    elevation: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+    backdropFilter: "blur(10px)", // Works on some platforms
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f8f9fa",
-    borderRadius: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 4,
+    backgroundColor: "rgba(0, 0, 0, 0.3)",
+    borderRadius: 12,
+    paddingHorizontal: 16,
     marginBottom: 20,
-    borderWidth: 2,
-    borderColor: "#f0f0f0",
+    borderWidth: 1,
+    borderColor: "rgba(0, 242, 96, 0.3)",
+    height: 55,
   },
   iconWrapper: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#f0f3ff",
-    justifyContent: "center",
-    alignItems: "center",
     marginRight: 12,
   },
   input: {
     flex: 1,
-    paddingVertical: 14,
+    color: "#fff",
     fontSize: 16,
-    color: "#333",
-    fontWeight: "500",
+    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace", // Monospace font for tech feel
+    fontWeight: "600",
   },
 
   /* Button */
   button: {
-    borderRadius: 18,
+    borderRadius: 12,
     overflow: "hidden",
-    elevation: 6,
-    shadowColor: "#667eea",
+    marginBottom: 24,
+    shadowColor: "#00f260",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
-    marginBottom: 20,
+    elevation: 8,
   },
   buttonDisabled: {
-    opacity: 0.6,
-    elevation: 2,
+    opacity: 0.5,
+    shadowOpacity: 0,
   },
   buttonGradient: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 18,
-    gap: 12,
+    paddingVertical: 16,
+    gap: 10,
   },
   buttonText: {
     color: "#fff",
-    fontSize: 18,
-    fontWeight: "700",
-    letterSpacing: 0.5,
-  },
-  arrowCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "#fff",
-    justifyContent: "center",
-    alignItems: "center",
+    fontSize: 16,
+    fontWeight: "bold",
+    letterSpacing: 1.5,
   },
 
-  /* Features */
-  features: {
+  /* Stats */
+  statsContainer: {
     flexDirection: "row",
-    justifyContent: "space-around",
+    justifyContent: "center",
     alignItems: "center",
-    paddingTop: 4,
+    paddingTop: 10,
   },
-  featureItem: {
-    flexDirection: "row",
+  statItem: {
     alignItems: "center",
-    gap: 6,
   },
-  featureText: {
-    fontSize: 13,
-    color: "#666",
-    fontWeight: "600",
+  statLabel: {
+    fontSize: 10,
+    color: "rgba(255,255,255,0.4)",
+    marginBottom: 2,
   },
-  featureDivider: {
+  statValue: {
+    fontSize: 12,
+    color: "#00f260",
+    fontWeight: "bold",
+  },
+  statDivider: {
     width: 1,
-    height: 16,
-    backgroundColor: "#e0e0e0",
+    height: 20,
+    backgroundColor: "rgba(255,255,255,0.1)",
+    marginHorizontal: 20,
   },
 
   /* Footer */
   footer: {
-    alignItems: "center",
-    marginTop: 32,
-  },
-  footerBadge: {
     flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.2)",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    gap: 8,
+    marginTop: 40,
+    gap: 6,
   },
   footerText: {
-    color: "rgba(255,255,255,0.95)",
-    fontSize: 13,
-    fontWeight: "600",
+    color: "#00f260",
+    fontSize: 10,
+    letterSpacing: 1,
+    opacity: 0.8,
   },
 });
