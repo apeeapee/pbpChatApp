@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   Animated,
   FlatList,
+  Image,
   KeyboardAvoidingView,
   Platform,
   StatusBar,
@@ -21,7 +23,7 @@ import {
   onSnapshot,
   orderBy,
   query,
-  serverTimestamp,
+  serverTimestamp
 } from "../firebase";
 
 interface Message {
@@ -29,6 +31,7 @@ interface Message {
   text: string;
   user: string;
   createdAt: any;
+  imageUrl?: string; // Tambahkan properti imageUrl
 }
 
 export default function ChatScreen() {
@@ -36,6 +39,7 @@ export default function ChatScreen() {
   const { name } = useLocalSearchParams();
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [uploading, setUploading] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const [fadeAnim] = useState(new Animated.Value(0));
 
@@ -84,6 +88,45 @@ export default function ChatScreen() {
 
   const renderItem = ({ item }: { item: Message }) => {
     const isMyMessage = item.user === name;
+
+    // Jika ada imageUrl → tampilkan bubble gambar
+    if (item.imageUrl) {
+      return (
+        <View
+          style={[
+            styles.messageContainer,
+            isMyMessage ? styles.myMessageContainer : styles.otherMessageContainer,
+          ]}
+        >
+          {!isMyMessage && (
+            <LinearGradient colors={["#2c3e50", "#4ca1af"]} style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {item.user?.charAt(0).toUpperCase()}
+              </Text>
+            </LinearGradient>
+          )}
+
+          <View style={{ maxWidth: "75%" }}>
+            {!isMyMessage && <Text style={styles.senderName}>{item.user}</Text>}
+            <View style={styles.imageBubble}>
+              <Image
+                source={{ uri: item.imageUrl }}
+                style={styles.messageImage}
+                resizeMode="cover"
+              />
+            </View>
+          </View>
+
+          {isMyMessage && (
+            <LinearGradient colors={["#00f260", "#0575e6"]} style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {item.user?.charAt(0).toUpperCase()}
+              </Text>
+            </LinearGradient>
+          )}
+        </View>
+      );
+    }
 
     return (
       <Animated.View
@@ -140,6 +183,75 @@ export default function ChatScreen() {
       </Animated.View>
     );
   };
+
+  async function pickImageAndSend() {
+    try {
+      // Minta izin galeri
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        alert("Izin galeri ditolak.");
+        return;
+      }
+
+      // Buka picker
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: false,
+        quality: 0.8,
+      });
+      if (res.canceled) return;
+
+      const asset = res.assets?.[0];
+      if (!asset?.uri) return;
+
+      setUploading(true);
+
+      // Upload tercepat → Cloudinary (tanpa Firebase Storage)
+      const imageUrl = await uploadToCloudinary(asset.uri, asset.mimeType || "image/jpeg");
+
+      // Simpan URL ke Firestore (seperti pesan teks)
+      await addDoc(messagesCollection, {
+        imageUrl,
+        text: "",
+        user: name,
+        createdAt: serverTimestamp(),
+      });
+
+      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 120);
+    } catch (e: any) {
+      console.log(
+        "upload image error:",
+        e?.code,
+        e?.message,
+        e?.customData?.serverResponse || e
+      );
+      alert(e?.message || "Gagal mengupload gambar.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const CLOUD_NAME = "dopqijkh6";
+  const UPLOAD_PRESET = "chatapp"; // ganti ke nama unsigned kamu
+
+  async function uploadToCloudinary(uri: string, mime: string = "image/jpeg"): Promise<string> {
+    const ext = (mime.split("/")[1] || "jpg").toLowerCase();
+    const form = new FormData();
+    form.append("file", { uri, name: `michat_${Date.now()}.${ext}`, type: mime } as any);
+    form.append("upload_preset", UPLOAD_PRESET);
+    form.append("folder", "michat"); // optional untuk rapi
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+      method: "POST",
+      body: form,
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.secure_url) {
+      console.log("Cloudinary error:", json);
+      throw new Error(json?.error?.message || "Cloudinary upload gagal");
+    }
+    return json.secure_url as string;
+  }
 
   return (
     <KeyboardAvoidingView
@@ -220,6 +332,24 @@ export default function ChatScreen() {
       {/* INPUT PESAN */}
       <View style={styles.inputContainer}>
         <View style={styles.inputWrapper}>
+          {/* Tombol pilih gambar */}
+          <TouchableOpacity
+            style={styles.mediaButton}
+            onPress={pickImageAndSend}
+            disabled={uploading}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={uploading ? ["#2c3e50", "#4ca1af"] : ["#00f260", "#0575e6"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.mediaButtonGradient}
+            >
+              <Ionicons name="image" size={20} color="#fff" />
+            </LinearGradient>
+          </TouchableOpacity>
+
+          {/* Box input teks + tombol kirim yang sudah ada */}
           <View style={styles.inputBox}>
             <TextInput
               style={styles.input}
@@ -483,6 +613,17 @@ const styles = StyleSheet.create({
   otherMessageText: {
     color: "#e0e0e0",
   },
+  imageBubble: {
+    borderRadius: 16,
+    overflow: "hidden",
+    marginTop: 4,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+  messageImage: {
+    width: "100%",
+    height: 200,
+  },
 
   /* ---------- INPUT PESAN ---------- */
   inputContainer: {
@@ -538,6 +679,22 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   sendButtonGradient: {
+    width: "100%",
+    height: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  mediaButton: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    overflow: "hidden",
+    elevation: 4,
+    shadowColor: "#00f260",
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+  },
+  mediaButtonGradient: {
     width: "100%",
     height: "100%",
     justifyContent: "center",
